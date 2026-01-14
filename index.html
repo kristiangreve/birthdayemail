@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interface Diagram Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            overflow: hidden;
+        }
+
+        #header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        #toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button.danger {
+            background: #e74c3c;
+        }
+
+        button.danger:hover {
+            background: #c0392b;
+        }
+
+        button.secondary {
+            background: #95a5a6;
+        }
+
+        button.secondary:hover {
+            background: #7f8c8d;
+        }
+
+        #canvas-container {
+            position: relative;
+            width: 100vw;
+            height: calc(100vh - 120px);
+            overflow: auto;
+            background: white;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: crosshair;
+        }
+
+        .module-box {
+            position: absolute;
+            min-width: 120px;
+            min-height: 80px;
+            background: #3498db;
+            border: 2px solid #2980b9;
+            border-radius: 8px;
+            color: white;
+            padding: 10px;
+            cursor: move;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .module-box.selected {
+            border-color: #f39c12;
+            box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.3);
+        }
+
+        .module-box:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .module-name {
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+
+        .module-input {
+            background: white;
+            color: #2c3e50;
+            border: none;
+            padding: 5px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .connection-point {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #2ecc71;
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .connection-point:hover {
+            background: #27ae60;
+            transform: scale(1.2);
+        }
+
+        .connection-point.top {
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .connection-point.bottom {
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .connection-point.left {
+            left: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .connection-point.right {
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #e74c3c;
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 16px;
+            line-height: 20px;
+            cursor: pointer;
+            display: none;
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .module-box.selected .delete-btn {
+            display: block;
+        }
+
+        .info {
+            color: #ecf0f1;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        #connection-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .connection-label {
+            position: absolute;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            border: 1px solid #bdc3c7;
+            cursor: pointer;
+            pointer-events: auto;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .connection-label:hover {
+            background: #f8f9fa;
+            border-color: #95a5a6;
+        }
+
+        .temp-line {
+            stroke: #f39c12;
+            stroke-width: 2;
+            stroke-dasharray: 5,5;
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>Interface Diagram Builder</h1>
+        <div id="toolbar">
+            <button id="addModuleBtn">Add Module</button>
+            <button id="connectModeBtn" class="secondary">Connection Mode: OFF</button>
+            <button id="clearBtn" class="danger">Clear All</button>
+            <button id="exportBtn" class="secondary">Export JSON</button>
+            <button id="importBtn" class="secondary">Import JSON</button>
+            <input type="file" id="importFile" style="display: none;" accept=".json">
+            <span class="info">Click to add modules | Drag modules to move | Click connection points to connect | Double-click to rename</span>
+        </div>
+    </div>
+
+    <div id="canvas-container">
+        <svg id="connection-layer"></svg>
+        <div id="canvas"></div>
+    </div>
+
+    <script>
+        class DiagramBuilder {
+            constructor() {
+                this.canvas = document.getElementById('canvas');
+                this.connectionLayer = document.getElementById('connection-layer');
+                this.modules = [];
+                this.connections = [];
+                this.selectedModule = null;
+                this.draggingModule = null;
+                this.dragOffset = { x: 0, y: 0 };
+                this.connectionMode = false;
+                this.connectionStart = null;
+                this.tempLine = null;
+                this.moduleCounter = 1;
+
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.updateCanvasSize();
+                window.addEventListener('resize', () => this.updateCanvasSize());
+            }
+
+            setupEventListeners() {
+                document.getElementById('addModuleBtn').addEventListener('click', () => {
+                    this.addModule(100, 100);
+                });
+
+                document.getElementById('connectModeBtn').addEventListener('click', (e) => {
+                    this.connectionMode = !this.connectionMode;
+                    e.target.textContent = `Connection Mode: ${this.connectionMode ? 'ON' : 'OFF'}`;
+                    e.target.className = this.connectionMode ? 'button' : 'secondary';
+                    this.canvas.style.cursor = this.connectionMode ? 'crosshair' : 'default';
+                });
+
+                document.getElementById('clearBtn').addEventListener('click', () => {
+                    if (confirm('Clear all modules and connections?')) {
+                        this.clearAll();
+                    }
+                });
+
+                document.getElementById('exportBtn').addEventListener('click', () => {
+                    this.exportDiagram();
+                });
+
+                document.getElementById('importBtn').addEventListener('click', () => {
+                    document.getElementById('importFile').click();
+                });
+
+                document.getElementById('importFile').addEventListener('change', (e) => {
+                    this.importDiagram(e.target.files[0]);
+                });
+
+                this.canvas.addEventListener('mousedown', (e) => {
+                    if (e.target === this.canvas && !this.connectionMode) {
+                        this.deselectAll();
+                    }
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (this.draggingModule) {
+                        this.dragModule(e);
+                    }
+                    if (this.tempLine) {
+                        this.updateTempLine(e);
+                    }
+                });
+
+                document.addEventListener('mouseup', () => {
+                    this.draggingModule = null;
+                });
+            }
+
+            updateCanvasSize() {
+                const container = document.getElementById('canvas-container');
+                const width = Math.max(container.clientWidth, 2000);
+                const height = Math.max(container.clientHeight, 2000);
+
+                this.connectionLayer.setAttribute('width', width);
+                this.connectionLayer.setAttribute('height', height);
+                this.canvas.style.width = width + 'px';
+                this.canvas.style.height = height + 'px';
+
+                this.redrawConnections();
+            }
+
+            addModule(x, y, name = null) {
+                const module = document.createElement('div');
+                module.className = 'module-box';
+                module.style.left = x + 'px';
+                module.style.top = y + 'px';
+
+                const moduleName = name || `Module ${this.moduleCounter++}`;
+                const moduleId = 'module-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+                module.setAttribute('data-id', moduleId);
+
+                module.innerHTML = `
+                    <div class="module-name">${moduleName}</div>
+                    <button class="delete-btn">×</button>
+                    <div class="connection-point top" data-position="top"></div>
+                    <div class="connection-point bottom" data-position="bottom"></div>
+                    <div class="connection-point left" data-position="left"></div>
+                    <div class="connection-point right" data-position="right"></div>
+                `;
+
+                module.addEventListener('mousedown', (e) => {
+                    if (!e.target.classList.contains('connection-point') &&
+                        !e.target.classList.contains('delete-btn')) {
+                        this.startDrag(module, e);
+                    }
+                });
+
+                module.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('connection-point') &&
+                        !e.target.classList.contains('delete-btn')) {
+                        this.selectModule(module);
+                    }
+                });
+
+                module.addEventListener('dblclick', (e) => {
+                    if (e.target.classList.contains('module-name')) {
+                        this.renameModule(module, e.target);
+                    }
+                });
+
+                module.querySelector('.delete-btn').addEventListener('click', () => {
+                    this.deleteModule(module);
+                });
+
+                const connectionPoints = module.querySelectorAll('.connection-point');
+                connectionPoints.forEach(point => {
+                    point.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.handleConnectionPoint(module, point);
+                    });
+                });
+
+                this.canvas.appendChild(module);
+                this.modules.push({ id: moduleId, element: module, name: moduleName });
+
+                return module;
+            }
+
+            startDrag(module, e) {
+                this.draggingModule = module;
+                const rect = module.getBoundingClientRect();
+                const containerRect = this.canvas.getBoundingClientRect();
+                this.dragOffset = {
+                    x: e.clientX - rect.left,
+                    y: e.clientY - rect.top
+                };
+                e.preventDefault();
+            }
+
+            dragModule(e) {
+                if (!this.draggingModule) return;
+
+                const containerRect = document.getElementById('canvas-container').getBoundingClientRect();
+                const x = e.clientX - containerRect.left - this.dragOffset.x + document.getElementById('canvas-container').scrollLeft;
+                const y = e.clientY - containerRect.top - this.dragOffset.y + document.getElementById('canvas-container').scrollTop;
+
+                this.draggingModule.style.left = Math.max(0, x) + 'px';
+                this.draggingModule.style.top = Math.max(0, y) + 'px';
+
+                this.redrawConnections();
+            }
+
+            selectModule(module) {
+                this.deselectAll();
+                module.classList.add('selected');
+                this.selectedModule = module;
+            }
+
+            deselectAll() {
+                this.modules.forEach(m => m.element.classList.remove('selected'));
+                this.selectedModule = null;
+            }
+
+            renameModule(module, nameElement) {
+                const currentName = nameElement.textContent;
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'module-input';
+                input.value = currentName;
+
+                nameElement.replaceWith(input);
+                input.focus();
+                input.select();
+
+                const finishRename = () => {
+                    const newName = input.value.trim() || currentName;
+                    const newNameElement = document.createElement('div');
+                    newNameElement.className = 'module-name';
+                    newNameElement.textContent = newName;
+                    input.replaceWith(newNameElement);
+
+                    const moduleData = this.modules.find(m => m.element === module);
+                    if (moduleData) {
+                        moduleData.name = newName;
+                    }
+
+                    newNameElement.addEventListener('dblclick', (e) => {
+                        this.renameModule(module, newNameElement);
+                    });
+                };
+
+                input.addEventListener('blur', finishRename);
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        finishRename();
+                    }
+                });
+            }
+
+            deleteModule(module) {
+                const moduleId = module.getAttribute('data-id');
+
+                this.connections = this.connections.filter(conn => {
+                    if (conn.from.module === moduleId || conn.to.module === moduleId) {
+                        if (conn.line) conn.line.remove();
+                        if (conn.label) conn.label.remove();
+                        return false;
+                    }
+                    return true;
+                });
+
+                this.modules = this.modules.filter(m => m.id !== moduleId);
+                module.remove();
+            }
+
+            handleConnectionPoint(module, point) {
+                if (!this.connectionMode) return;
+
+                const moduleId = module.getAttribute('data-id');
+                const position = point.getAttribute('data-position');
+
+                if (!this.connectionStart) {
+                    this.connectionStart = { module: moduleId, position, element: module, point };
+                    point.style.background = '#f39c12';
+                    this.createTempLine(point);
+                } else {
+                    if (this.connectionStart.module !== moduleId) {
+                        this.createConnection(
+                            this.connectionStart.module,
+                            this.connectionStart.position,
+                            moduleId,
+                            position
+                        );
+                    }
+                    this.connectionStart.point.style.background = '#2ecc71';
+                    this.connectionStart = null;
+                    if (this.tempLine) {
+                        this.tempLine.remove();
+                        this.tempLine = null;
+                    }
+                }
+            }
+
+            createTempLine(point) {
+                const rect = point.getBoundingClientRect();
+                const containerRect = this.canvas.getBoundingClientRect();
+                const scrollLeft = document.getElementById('canvas-container').scrollLeft;
+                const scrollTop = document.getElementById('canvas-container').scrollTop;
+
+                const x = rect.left - containerRect.left + rect.width / 2 + scrollLeft;
+                const y = rect.top - containerRect.top + rect.height / 2 + scrollTop;
+
+                this.tempLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                this.tempLine.setAttribute('class', 'temp-line');
+                this.tempLine.setAttribute('x1', x);
+                this.tempLine.setAttribute('y1', y);
+                this.tempLine.setAttribute('x2', x);
+                this.tempLine.setAttribute('y2', y);
+                this.connectionLayer.appendChild(this.tempLine);
+            }
+
+            updateTempLine(e) {
+                if (!this.tempLine) return;
+
+                const containerRect = this.canvas.getBoundingClientRect();
+                const scrollLeft = document.getElementById('canvas-container').scrollLeft;
+                const scrollTop = document.getElementById('canvas-container').scrollTop;
+
+                const x = e.clientX - containerRect.left + scrollLeft;
+                const y = e.clientY - containerRect.top + scrollTop;
+
+                this.tempLine.setAttribute('x2', x);
+                this.tempLine.setAttribute('y2', y);
+            }
+
+            createConnection(fromModuleId, fromPos, toModuleId, toPos) {
+                const existingConnection = this.connections.find(conn =>
+                    (conn.from.module === fromModuleId && conn.to.module === toModuleId) ||
+                    (conn.from.module === toModuleId && conn.to.module === fromModuleId)
+                );
+
+                if (existingConnection) {
+                    alert('Connection already exists between these modules');
+                    return;
+                }
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('stroke', '#34495e');
+                line.setAttribute('stroke-width', '2');
+                line.setAttribute('marker-end', 'url(#arrowhead)');
+
+                const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+                const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+                marker.setAttribute('id', 'arrowhead');
+                marker.setAttribute('markerWidth', '10');
+                marker.setAttribute('markerHeight', '10');
+                marker.setAttribute('refX', '9');
+                marker.setAttribute('refY', '3');
+                marker.setAttribute('orient', 'auto');
+                const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                polygon.setAttribute('points', '0 0, 10 3, 0 6');
+                polygon.setAttribute('fill', '#34495e');
+                marker.appendChild(polygon);
+                defs.appendChild(marker);
+                if (this.connectionLayer.querySelector('defs') === null) {
+                    this.connectionLayer.appendChild(defs);
+                }
+
+                this.connectionLayer.appendChild(line);
+
+                const label = document.createElement('div');
+                label.className = 'connection-label';
+                label.textContent = 'Interface';
+                label.contentEditable = true;
+                label.addEventListener('blur', () => {
+                    const conn = this.connections.find(c => c.label === label);
+                    if (conn) {
+                        conn.labelText = label.textContent;
+                    }
+                });
+                label.addEventListener('dblclick', () => {
+                    label.focus();
+                    document.execCommand('selectAll', false, null);
+                });
+                this.canvas.appendChild(label);
+
+                const connection = {
+                    from: { module: fromModuleId, position: fromPos },
+                    to: { module: toModuleId, position: toPos },
+                    line,
+                    label,
+                    labelText: 'Interface'
+                };
+
+                this.connections.push(connection);
+                this.redrawConnections();
+            }
+
+            getConnectionPoint(moduleId, position) {
+                const moduleData = this.modules.find(m => m.id === moduleId);
+                if (!moduleData) return null;
+
+                const module = moduleData.element;
+                const rect = module.getBoundingClientRect();
+                const containerRect = this.canvas.getBoundingClientRect();
+                const scrollLeft = document.getElementById('canvas-container').scrollLeft;
+                const scrollTop = document.getElementById('canvas-container').scrollTop;
+
+                const baseX = rect.left - containerRect.left + scrollLeft;
+                const baseY = rect.top - containerRect.top + scrollTop;
+
+                switch (position) {
+                    case 'top':
+                        return { x: baseX + rect.width / 2, y: baseY };
+                    case 'bottom':
+                        return { x: baseX + rect.width / 2, y: baseY + rect.height };
+                    case 'left':
+                        return { x: baseX, y: baseY + rect.height / 2 };
+                    case 'right':
+                        return { x: baseX + rect.width, y: baseY + rect.height / 2 };
+                }
+            }
+
+            redrawConnections() {
+                this.connections.forEach(conn => {
+                    const from = this.getConnectionPoint(conn.from.module, conn.from.position);
+                    const to = this.getConnectionPoint(conn.to.module, conn.to.position);
+
+                    if (from && to) {
+                        conn.line.setAttribute('x1', from.x);
+                        conn.line.setAttribute('y1', from.y);
+                        conn.line.setAttribute('x2', to.x);
+                        conn.line.setAttribute('y2', to.y);
+
+                        const midX = (from.x + to.x) / 2;
+                        const midY = (from.y + to.y) / 2;
+                        conn.label.style.left = midX - 30 + 'px';
+                        conn.label.style.top = midY - 12 + 'px';
+                    }
+                });
+            }
+
+            clearAll() {
+                this.modules.forEach(m => m.element.remove());
+                this.connections.forEach(conn => {
+                    conn.line.remove();
+                    conn.label.remove();
+                });
+                this.modules = [];
+                this.connections = [];
+                this.moduleCounter = 1;
+            }
+
+            exportDiagram() {
+                const data = {
+                    modules: this.modules.map(m => ({
+                        id: m.id,
+                        name: m.name,
+                        x: parseInt(m.element.style.left),
+                        y: parseInt(m.element.style.top)
+                    })),
+                    connections: this.connections.map(c => ({
+                        from: c.from,
+                        to: c.to,
+                        label: c.labelText
+                    }))
+                };
+
+                const json = JSON.stringify(data, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'diagram-' + Date.now() + '.json';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            importDiagram(file) {
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        this.clearAll();
+
+                        const moduleIdMap = new Map();
+                        data.modules.forEach(m => {
+                            const module = this.addModule(m.x, m.y, m.name);
+                            moduleIdMap.set(m.id, module.getAttribute('data-id'));
+                        });
+
+                        data.connections.forEach(c => {
+                            const fromId = moduleIdMap.get(c.from.module);
+                            const toId = moduleIdMap.get(c.to.module);
+                            if (fromId && toId) {
+                                this.createConnection(fromId, c.from.position, toId, c.to.position);
+                                const conn = this.connections[this.connections.length - 1];
+                                conn.label.textContent = c.label;
+                                conn.labelText = c.label;
+                            }
+                        });
+                    } catch (err) {
+                        alert('Error importing diagram: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        const builder = new DiagramBuilder();
+    </script>
+</body>
+</html>
