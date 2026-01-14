@@ -67,12 +67,30 @@
             background: #7f8c8d;
         }
 
-        #canvas-container {
+        button.active {
+            background: #27ae60;
+        }
+
+        button.active:hover {
+            background: #229954;
+        }
+
+        .view-container {
             position: relative;
             width: 100vw;
             height: calc(100vh - 120px);
             overflow: auto;
             background: white;
+        }
+
+        .view-container.hidden {
+            display: none;
+        }
+
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
         }
 
         #canvas {
@@ -117,6 +135,12 @@
             max-width: 100%;
         }
 
+        .module-subsystem {
+            font-size: 10px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
         .module-input {
             background: white;
             color: #2c3e50;
@@ -126,6 +150,7 @@
             text-align: center;
             font-weight: bold;
             width: 100%;
+            font-size: 12px;
         }
 
         .connection-point {
@@ -187,7 +212,26 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.2);
         }
 
-        .module-box.selected .delete-btn {
+        .edit-btn {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: #3498db;
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 16px;
+            line-height: 20px;
+            cursor: pointer;
+            display: none;
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .module-box.selected .delete-btn,
+        .module-box.selected .edit-btn {
             display: block;
         }
 
@@ -228,25 +272,221 @@
             stroke-width: 2;
             stroke-dasharray: 5,5;
         }
+
+        /* Table View Styles */
+        #table-container {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .subsystem-section {
+            margin-bottom: 30px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subsystem-header {
+            background: #34495e;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .subsystem-header:hover {
+            background: #2c3e50;
+        }
+
+        .subsystem-toggle {
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+
+        .subsystem-section.collapsed .subsystem-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .subsystem-content {
+            background: white;
+        }
+
+        .subsystem-section.collapsed .subsystem-content {
+            display: none;
+        }
+
+        .module-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .module-table thead {
+            background: #ecf0f1;
+        }
+
+        .module-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #bdc3c7;
+        }
+
+        .module-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .module-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .interface-badge {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin: 2px;
+            white-space: nowrap;
+        }
+
+        .interface-badge.incoming {
+            background: #2ecc71;
+        }
+
+        .interface-badge.outgoing {
+            background: #e67e22;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            min-width: 400px;
+            max-width: 500px;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #34495e;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #95a5a6;
+        }
+
+        .empty-state h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
     <div id="header">
         <h1>Interface Diagram Builder</h1>
         <div id="toolbar">
+            <button id="switchViewBtn" class="active">Switch to Table View</button>
             <button id="addModuleBtn">Add Module</button>
             <button id="connectModeBtn" class="secondary">Connection Mode: OFF</button>
             <button id="clearBtn" class="danger">Clear All</button>
             <button id="exportBtn" class="secondary">Export JSON</button>
             <button id="importBtn" class="secondary">Import JSON</button>
             <input type="file" id="importFile" style="display: none;" accept=".json">
-            <span class="info">Click to add modules | Drag modules to move | Click connection points to connect | Double-click to rename</span>
+            <span class="info" id="diagramInfo">Click to add modules | Drag modules to move | Click connection points to connect | Double-click to rename</span>
+            <span class="info hidden" id="tableInfo">Hierarchical view of modules grouped by subsystem</span>
         </div>
     </div>
 
-    <div id="canvas-container">
+    <div id="canvas-container" class="view-container">
         <svg id="connection-layer"></svg>
         <div id="canvas"></div>
+    </div>
+
+    <div id="table-container" class="view-container hidden"></div>
+
+    <!-- Edit Module Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h2>Edit Module</h2>
+            <div class="form-group">
+                <label for="moduleName">Module Name</label>
+                <input type="text" id="moduleName" placeholder="Enter module name">
+            </div>
+            <div class="form-group">
+                <label for="moduleSubsystem">Subsystem</label>
+                <input type="text" id="moduleSubsystem" list="subsystemList" placeholder="Enter subsystem name">
+                <datalist id="subsystemList"></datalist>
+            </div>
+            <div class="modal-actions">
+                <button id="cancelEditBtn" class="secondary">Cancel</button>
+                <button id="saveEditBtn">Save</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -254,6 +494,7 @@
             constructor() {
                 this.canvas = document.getElementById('canvas');
                 this.connectionLayer = document.getElementById('connection-layer');
+                this.tableContainer = document.getElementById('table-container');
                 this.modules = [];
                 this.connections = [];
                 this.selectedModule = null;
@@ -263,6 +504,8 @@
                 this.connectionStart = null;
                 this.tempLine = null;
                 this.moduleCounter = 1;
+                this.currentView = 'diagram'; // 'diagram' or 'table'
+                this.editingModuleId = null;
 
                 this.init();
             }
@@ -274,6 +517,10 @@
             }
 
             setupEventListeners() {
+                document.getElementById('switchViewBtn').addEventListener('click', () => {
+                    this.toggleView();
+                });
+
                 document.getElementById('addModuleBtn').addEventListener('click', () => {
                     this.addModule(100, 100);
                 });
@@ -321,6 +568,165 @@
                 document.addEventListener('mouseup', () => {
                     this.draggingModule = null;
                 });
+
+                // Modal event listeners
+                document.getElementById('cancelEditBtn').addEventListener('click', () => {
+                    this.closeEditModal();
+                });
+
+                document.getElementById('saveEditBtn').addEventListener('click', () => {
+                    this.saveModuleEdit();
+                });
+
+                document.getElementById('editModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'editModal') {
+                        this.closeEditModal();
+                    }
+                });
+            }
+
+            toggleView() {
+                const canvasContainer = document.getElementById('canvas-container');
+                const tableContainer = document.getElementById('table-container');
+                const switchBtn = document.getElementById('switchViewBtn');
+                const diagramInfo = document.getElementById('diagramInfo');
+                const tableInfo = document.getElementById('tableInfo');
+                const addModuleBtn = document.getElementById('addModuleBtn');
+                const connectModeBtn = document.getElementById('connectModeBtn');
+
+                if (this.currentView === 'diagram') {
+                    // Switch to table view
+                    canvasContainer.classList.add('hidden');
+                    tableContainer.classList.remove('hidden');
+                    switchBtn.textContent = 'Switch to Diagram View';
+                    diagramInfo.classList.add('hidden');
+                    tableInfo.classList.remove('hidden');
+                    addModuleBtn.style.display = 'none';
+                    connectModeBtn.style.display = 'none';
+                    this.currentView = 'table';
+                    this.renderTableView();
+                } else {
+                    // Switch to diagram view
+                    canvasContainer.classList.remove('hidden');
+                    tableContainer.classList.add('hidden');
+                    switchBtn.textContent = 'Switch to Table View';
+                    diagramInfo.classList.remove('hidden');
+                    tableInfo.classList.add('hidden');
+                    addModuleBtn.style.display = 'inline-block';
+                    connectModeBtn.style.display = 'inline-block';
+                    this.currentView = 'diagram';
+                }
+            }
+
+            renderTableView() {
+                // Group modules by subsystem
+                const subsystems = {};
+
+                this.modules.forEach(module => {
+                    const subsystem = module.subsystem || 'Unassigned';
+                    if (!subsystems[subsystem]) {
+                        subsystems[subsystem] = [];
+                    }
+                    subsystems[subsystem].push(module);
+                });
+
+                // Build HTML
+                let html = '';
+
+                if (this.modules.length === 0) {
+                    html = `
+                        <div class="empty-state">
+                            <h2>No Modules Yet</h2>
+                            <p>Add some modules in the diagram view to see them here.</p>
+                        </div>
+                    `;
+                } else {
+                    // Sort subsystems, with "Unassigned" at the end
+                    const sortedSubsystems = Object.keys(subsystems).sort((a, b) => {
+                        if (a === 'Unassigned') return 1;
+                        if (b === 'Unassigned') return -1;
+                        return a.localeCompare(b);
+                    });
+
+                    sortedSubsystems.forEach(subsystem => {
+                        const modules = subsystems[subsystem];
+                        html += `
+                            <div class="subsystem-section">
+                                <div class="subsystem-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                                    <span>${subsystem} (${modules.length} modules)</span>
+                                    <span class="subsystem-toggle">▼</span>
+                                </div>
+                                <div class="subsystem-content">
+                                    <table class="module-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Module Name</th>
+                                                <th>Incoming Interfaces</th>
+                                                <th>Outgoing Interfaces</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                        `;
+
+                        modules.forEach(module => {
+                            const incoming = this.getModuleConnections(module.id, 'incoming');
+                            const outgoing = this.getModuleConnections(module.id, 'outgoing');
+
+                            html += `
+                                <tr>
+                                    <td><strong>${module.name}</strong></td>
+                                    <td>${this.renderInterfaceBadges(incoming, 'incoming')}</td>
+                                    <td>${this.renderInterfaceBadges(outgoing, 'outgoing')}</td>
+                                </tr>
+                            `;
+                        });
+
+                        html += `
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                this.tableContainer.innerHTML = html;
+            }
+
+            getModuleConnections(moduleId, direction) {
+                const connections = [];
+
+                this.connections.forEach(conn => {
+                    if (direction === 'incoming' && conn.to.module === moduleId) {
+                        const fromModule = this.modules.find(m => m.id === conn.from.module);
+                        if (fromModule) {
+                            connections.push({
+                                module: fromModule.name,
+                                label: conn.labelText
+                            });
+                        }
+                    } else if (direction === 'outgoing' && conn.from.module === moduleId) {
+                        const toModule = this.modules.find(m => m.id === conn.to.module);
+                        if (toModule) {
+                            connections.push({
+                                module: toModule.name,
+                                label: conn.labelText
+                            });
+                        }
+                    }
+                });
+
+                return connections;
+            }
+
+            renderInterfaceBadges(connections, type) {
+                if (connections.length === 0) {
+                    return '<span style="color: #95a5a6;">None</span>';
+                }
+
+                return connections.map(conn =>
+                    `<span class="interface-badge ${type}" title="${conn.label}">${conn.module}</span>`
+                ).join(' ');
             }
 
             updateCanvasSize() {
@@ -336,7 +742,7 @@
                 this.redrawConnections();
             }
 
-            addModule(x, y, name = null) {
+            addModule(x, y, name = null, subsystem = null) {
                 const module = document.createElement('div');
                 module.className = 'module-box';
                 module.style.left = x + 'px';
@@ -346,8 +752,12 @@
                 const moduleId = 'module-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
                 module.setAttribute('data-id', moduleId);
 
+                const subsystemText = subsystem ? `<div class="module-subsystem">${subsystem}</div>` : '';
+
                 module.innerHTML = `
                     <div class="module-name">${moduleName}</div>
+                    ${subsystemText}
+                    <button class="edit-btn" title="Edit">✎</button>
                     <button class="delete-btn">×</button>
                     <div class="connection-point top" data-position="top"></div>
                     <div class="connection-point bottom" data-position="bottom"></div>
@@ -357,22 +767,29 @@
 
                 module.addEventListener('mousedown', (e) => {
                     if (!e.target.classList.contains('connection-point') &&
-                        !e.target.classList.contains('delete-btn')) {
+                        !e.target.classList.contains('delete-btn') &&
+                        !e.target.classList.contains('edit-btn')) {
                         this.startDrag(module, e);
                     }
                 });
 
                 module.addEventListener('click', (e) => {
                     if (!e.target.classList.contains('connection-point') &&
-                        !e.target.classList.contains('delete-btn')) {
+                        !e.target.classList.contains('delete-btn') &&
+                        !e.target.classList.contains('edit-btn')) {
                         this.selectModule(module);
                     }
                 });
 
                 module.addEventListener('dblclick', (e) => {
                     if (e.target.classList.contains('module-name')) {
-                        this.renameModule(module, e.target);
+                        this.openEditModal(moduleId);
                     }
+                });
+
+                module.querySelector('.edit-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.openEditModal(moduleId);
                 });
 
                 module.querySelector('.delete-btn').addEventListener('click', () => {
@@ -388,9 +805,71 @@
                 });
 
                 this.canvas.appendChild(module);
-                this.modules.push({ id: moduleId, element: module, name: moduleName });
+                this.modules.push({
+                    id: moduleId,
+                    element: module,
+                    name: moduleName,
+                    subsystem: subsystem
+                });
 
                 return module;
+            }
+
+            openEditModal(moduleId) {
+                const moduleData = this.modules.find(m => m.id === moduleId);
+                if (!moduleData) return;
+
+                this.editingModuleId = moduleId;
+                document.getElementById('moduleName').value = moduleData.name;
+                document.getElementById('moduleSubsystem').value = moduleData.subsystem || '';
+
+                // Update datalist with existing subsystems
+                const subsystems = [...new Set(this.modules.map(m => m.subsystem).filter(s => s))];
+                const datalist = document.getElementById('subsystemList');
+                datalist.innerHTML = subsystems.map(s => `<option value="${s}">`).join('');
+
+                document.getElementById('editModal').classList.add('active');
+            }
+
+            closeEditModal() {
+                document.getElementById('editModal').classList.remove('active');
+                this.editingModuleId = null;
+            }
+
+            saveModuleEdit() {
+                if (!this.editingModuleId) return;
+
+                const moduleData = this.modules.find(m => m.id === this.editingModuleId);
+                if (!moduleData) return;
+
+                const newName = document.getElementById('moduleName').value.trim();
+                const newSubsystem = document.getElementById('moduleSubsystem').value.trim();
+
+                if (newName) {
+                    moduleData.name = newName;
+                    const nameElement = moduleData.element.querySelector('.module-name');
+                    if (nameElement) {
+                        nameElement.textContent = newName;
+                    }
+                }
+
+                moduleData.subsystem = newSubsystem || null;
+
+                // Update or remove subsystem display
+                let subsystemElement = moduleData.element.querySelector('.module-subsystem');
+                if (newSubsystem) {
+                    if (!subsystemElement) {
+                        subsystemElement = document.createElement('div');
+                        subsystemElement.className = 'module-subsystem';
+                        const nameElement = moduleData.element.querySelector('.module-name');
+                        nameElement.parentNode.insertBefore(subsystemElement, nameElement.nextSibling);
+                    }
+                    subsystemElement.textContent = newSubsystem;
+                } else if (subsystemElement) {
+                    subsystemElement.remove();
+                }
+
+                this.closeEditModal();
             }
 
             startDrag(module, e) {
@@ -426,42 +905,6 @@
             deselectAll() {
                 this.modules.forEach(m => m.element.classList.remove('selected'));
                 this.selectedModule = null;
-            }
-
-            renameModule(module, nameElement) {
-                const currentName = nameElement.textContent;
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.className = 'module-input';
-                input.value = currentName;
-
-                nameElement.replaceWith(input);
-                input.focus();
-                input.select();
-
-                const finishRename = () => {
-                    const newName = input.value.trim() || currentName;
-                    const newNameElement = document.createElement('div');
-                    newNameElement.className = 'module-name';
-                    newNameElement.textContent = newName;
-                    input.replaceWith(newNameElement);
-
-                    const moduleData = this.modules.find(m => m.element === module);
-                    if (moduleData) {
-                        moduleData.name = newName;
-                    }
-
-                    newNameElement.addEventListener('dblclick', (e) => {
-                        this.renameModule(module, newNameElement);
-                    });
-                };
-
-                input.addEventListener('blur', finishRename);
-                input.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        finishRename();
-                    }
-                });
             }
 
             deleteModule(module) {
@@ -656,6 +1099,10 @@
                 this.modules = [];
                 this.connections = [];
                 this.moduleCounter = 1;
+
+                if (this.currentView === 'table') {
+                    this.renderTableView();
+                }
             }
 
             exportDiagram() {
@@ -663,6 +1110,7 @@
                     modules: this.modules.map(m => ({
                         id: m.id,
                         name: m.name,
+                        subsystem: m.subsystem,
                         x: parseInt(m.element.style.left),
                         y: parseInt(m.element.style.top)
                     })),
@@ -694,20 +1142,26 @@
 
                         const moduleIdMap = new Map();
                         data.modules.forEach(m => {
-                            const module = this.addModule(m.x, m.y, m.name);
+                            const module = this.addModule(m.x, m.y, m.name, m.subsystem);
                             moduleIdMap.set(m.id, module.getAttribute('data-id'));
                         });
 
-                        data.connections.forEach(c => {
-                            const fromId = moduleIdMap.get(c.from.module);
-                            const toId = moduleIdMap.get(c.to.module);
-                            if (fromId && toId) {
-                                this.createConnection(fromId, c.from.position, toId, c.to.position);
-                                const conn = this.connections[this.connections.length - 1];
-                                conn.label.textContent = c.label;
-                                conn.labelText = c.label;
-                            }
-                        });
+                        if (data.connections) {
+                            data.connections.forEach(c => {
+                                const fromId = moduleIdMap.get(c.from.module);
+                                const toId = moduleIdMap.get(c.to.module);
+                                if (fromId && toId) {
+                                    this.createConnection(fromId, c.from.position, toId, c.to.position);
+                                    const conn = this.connections[this.connections.length - 1];
+                                    conn.label.textContent = c.label;
+                                    conn.labelText = c.label;
+                                }
+                            });
+                        }
+
+                        if (this.currentView === 'table') {
+                            this.renderTableView();
+                        }
                     } catch (err) {
                         alert('Error importing diagram: ' + err.message);
                     }
